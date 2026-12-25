@@ -1,77 +1,126 @@
-# 跨平台開源 RAW 解碼函式庫
+# 解開 RAW：做法、機型支援與授權
 
-查閱日期：2026-11-16。這是文件研究，沒有安裝套件、下載照片或執行解碼實驗。四項可行性實驗仍為 Planned／尚未開始。證據標記沿用 [專案說明](../project.md#研究紀錄)。
+查閱日期：2026-12-25。這是文件與原始碼研究，加上 R5 Mark II 測試照片的 Metadata 讀取結果；還沒有完整解碼過任何一張照片。證據標記沿用 [專案說明](../project.md#研究紀錄)。
 
-## 研究結論
+## 結論
 
-Documented：有不依賴 Apple ImageIO／Core Image 的開源 RAW 解碼選項。LibRaw 提供跨平台 C++ 函式庫與 C API；rawpy 是其 Python wrapper。Rust 方向可研究 DNGLab 專案的 Rawler。這些都可作為本機處理的候選，並不要求 Apple 原生 RAW 支援。[LibRaw 下載與平台](https://www.libraw.org/download)、[LibRaw 文件](https://www.libraw.org/docs)、[rawpy](https://github.com/letmaik/rawpy)、[Rawler](https://github.com/dnglab/dnglab/tree/main/rawler)。
+建議分兩層取得影像，Mac 與 Windows 用同一套解碼器：
 
-建議：先把 LibRaw 列為跨平台解碼基準，rawpy 作為未來 Python 實驗的介面候選。Rawler 的 `main` 支援表已列出四台研究相機，值得並列查核，但需確認正式發行版本與穩定性。這是研究優先順序建議，尚未選定產品技術或架構。
+1. **瀏覽時先用相機存在 RAW 裡的 JPEG**（內嵌預覽），不必等解碼。
+2. **預覽不夠大或不可用時，才完整解碼 RAW**，供放大檢查與清晰度分析。
 
-## 「解開 RAW」需要分開確認
+解碼器建議以 **LibRaw** 為主，固定在 2026-11-04 之後的開發版本；用 **Rawler** 對照結果，並作為 RX10 V 的備案。這是建議，尚未選定。
 
-| 能力 | 意義與 Birdy 的待驗證項目 |
+- Documented：五台相機都有開源解碼路徑，但沒有一個函式庫的正式版能涵蓋全部機型與壓縮方式。
+- Documented：LibRaw 正式版 0.22.3 只列出五台中的 R5 Mark II 與 OM-1。
+- To Verify：每台相機的真實檔案能否在兩個系統正確解出來，見 [還要在電腦上證明的事](#還要在電腦上證明的事)。
+
+## 機型支援
+
+| 相機 | LibRaw 正式版 0.22.3（2026-10-24） | LibRaw 開發版（快照 2026-11-04 起） | Rawler `main`（2026-12-17） | macOS 內建 |
+| --- | --- | --- | --- | --- |
+| Canon EOS R5 Mark II | 列出 | 列出 | 有 RAW 與 C-RAW 樣本測試 | 26、27 列出 |
+| OM SYSTEM OM-1 | 列出 | 列出 | 有一般與高解析模式樣本測試 | 26、27 列出 |
+| Sony α1 II | 未列出 | 列出 | 有無損、有損、未壓縮樣本測試 | 26、27 列出 |
+| Sony α7R VI | 未列出 | 列出，含新的有損壓縮 | 有無損與兩種有損樣本測試 | 26、27 列出 |
+| Sony RX10 V | 未列出 | **未列出** | 有無損與有損樣本測試 | 只有 27 列出 |
+
+以上都是 Documented，指上游的清單、程式碼或測試資料，不是 Birdy 的實測。來源：LibRaw [0.22.3 清單](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/tables/cameralist.cpp)、[開發版清單](https://github.com/LibRaw/LibRaw/blob/master/src/tables/cameralist.cpp)、[更新紀錄](https://github.com/LibRaw/LibRaw/blob/master/Changelog.txt)；[Rawler 樣本測試](https://github.com/dnglab/dnglab/blob/main/rawler/tests/rawdb/mod.rs)；Apple [macOS 26 清單](https://support.apple.com/en-gu/122870)（2026-10-06）、[macOS 27 清單](https://support.apple.com/127493)（2026-12-04）。
+
+Hypothesis：LibRaw 沒列出 RX10 V，仍可能解得開，因為 Sony 的解碼程式主要依壓縮方式選擇，但顏色與黑位可能不準。需用真實檔案確認。
+
+### 壓縮方式
+
+| 格式 | 狀態 |
 | --- | --- |
-| 取得內嵌 Preview | Documented：LibRaw 可提取 JPEG 或其他縮圖資料。To Verify：各機型實際 Preview 尺寸、Orientation 與細節。 |
-| 解壓 RAW 像素 | Documented：LibRaw `unpack()` 可取得原始影像資料。這不等於已產生一般可顯示的 RGB。 |
-| 產生 RGB | Documented：LibRaw 有 `dcraw_process()` 與記憶體輸出 API。To Verify：demosaic、白平衡、色彩、降噪、銳化及尺度對鳥眼判讀的影響。 |
-| 讀取 AF Metadata | To Verify：RAW 像素解碼成功不保證能取得所有 MakerNotes、AF 點或鳥眼座標，需按 Experiment 02 獨立研究。 |
+| Canon C-RAW | Documented：LibRaw 與 Rawler 都有 CR3 解碼器，Rawler 有 R5 Mark II 的 C-RAW 樣本測試。 |
+| Sony 無損壓縮 | Documented：Rawler 對三台 Sony 都有樣本測試。 |
+| Sony α7R VI 的 Compressed 與 Compressed (HQ) | Documented：這是 ARW 6 的新壓縮法。LibRaw 0.22.3 沒有對應的解碼程式，開發版有。Rawler 在 2026-10-26 加入，正式版 0.8.0（2026-08-30）只有未完成的空殼。 |
 
-API 來源：[LibRaw C++ API](https://www.libraw.org/docs/API-CXX.html)。Documented：LibRaw 官方將重點放在資料提取，內建基本轉換不是其宣稱的 production-quality rendering 範圍。因此要實測 Birdy 所需的分析輸入是否足夠，不能把「能解碼」等同完整 RAW 編輯器品質。[About LibRaw](https://www.libraw.org/about)。
+α7R VI 的新壓縮法不能略過：Sony 的 30 張／秒連拍介紹就是以 Compressed (HQ) 說明連拍張數。來源：[Sony 規格](https://www.sony.co.uk/electronics/interchangeable-lens-cameras/ilce-7rm6/specifications)、[LibRaw 解碼器](https://github.com/LibRaw/LibRaw/blob/master/src/decoders/sony_arw6.cpp)、[Rawler 解碼器](https://github.com/dnglab/dnglab/tree/main/rawler/src/decompressors/arw6)、[Rawler 0.8.0](https://github.com/dnglab/dnglab/blob/v0.8.0/rawler/src/decompressors/arw6/mod.rs)。
+
+## 內嵌預覽
+
+| 相機 | 預覽大小 | 能否 100% 看鳥眼 |
+| --- | --- | --- |
+| R5 Mark II | 測試照片實測為原尺寸，見 [R5 Mark II 實測](#r5-mark-ii-實測)。 | 像素足夠。To Verify：細節是否足以判斷鳥眼。 |
+| OM-1 | Documented：有開發者記錄 ORF 統一存 3200×2400，沒有點名 OM-1。To Verify：OM-1 的實際尺寸。 | Hypothesis：不夠。若確為此尺寸，長邊約為原圖六成，需要完整解碼。 |
+| α1 II | Documented：前代 α1 有使用者回報含 1616×1080 與原尺寸兩張。To Verify：α1 II 是否相同。 | 有原尺寸圖才可以；1616×1080 不夠。 |
+| α7R VI、RX10 V | To Verify：沒有找到可靠的尺寸紀錄。 | 未知。 |
+
+來源：[CR3 格式研究](https://github.com/lclevy/canon_cr3)、[Rawler CR3 程式](https://github.com/dnglab/dnglab/blob/main/rawler/src/decoders/cr3.rs)、[ORF 預覽](https://github.com/rawtonic-app/rawtonic/pull/1109)、[α1 討論](https://www.lightroomqueen.com/community/threads/sony-a1-support.42388/)。
+
+### R5 Mark II 實測
+
+2026-12-25 在使用者的 Mac 上，以 ExifTool 13.55 唯讀讀取 [測試照片](../project.md#測試照片) 全部 619 張 CR3（相機韌體 1.3.2）。
+
+| 照片尺寸 | 張數 | 原尺寸 JPEG 大小（最小／中位數／最大） | CR3 大小中位數 |
+| --- | --- | --- | --- |
+| 8192×5464 | 297 | 2.5／3.7／4.8 MB | 24.4 MB |
+| 5088×3392 | 322 | 0.84／1.27／1.85 MB | 9.8 MB |
+
+- 每張都有三個 JPEG：160×120 縮圖、1620×1080 預覽，以及與照片同尺寸的 `JpgFromRaw`。
+- 讀完 619 張的 Metadata 約 26 秒，只跑一次，不含取出或顯示 JPEG。
+- 限制：原尺寸數字來自 `Track1` 的 Metadata，只抽 10 張核對 JPEG 檔頭；縮圖與預覽的尺寸也只核對這 10 張。沒有檢視影像內容，也不能推論到其他韌體、拍攝設定或相機。
+
+使用預覽時要注意：
+
+- 預覽經過相機的銳化、降噪與 JPEG 壓縮。Hypothesis：它適合瀏覽與同組連拍初選；能否直接用來判斷鳥眼清晰度，要與完整解碼的結果比較。
+- Documented：Canon 開啟 HDR PQ 時，預覽是 HEVC，不是 JPEG，需要另外的解碼器或改走完整解碼。[使用者回報](https://community.adobe.com/questions-563/cr3-raw-files-from-a-canon-eos-5r-mk-ii-will-not-display-in-macos-preview-if-hdr-pq-is-enabled-181891)。
+- 同一個檔案可能有多張預覽。LibRaw 的 `thumbs_list` 會列出各張，程式要選最大的一張並記下尺寸，不能假設預設那張就是原尺寸。
+
+## 完整解碼的速度
+
+Documented：FlashRaw 作者在 M1 Ultra 上量到的 LibRaw 解壓時間如下。這是競爭專案公布的數字，機型也不是我們的五台，只能看量級；時間不含轉成彩色影像。[FlashRaw 測試](https://github.com/ybouane/flashraw/wiki)。
+
+| 檔案 | LibRaw |
+| --- | --- |
+| Canon R5 CR3 | 138 ms |
+| Sony α1 有損 | 132 ms |
+| Sony α7R V 無損 | 761 ms |
+
+Hypothesis：一般電腦會更慢，Sony 高畫素無損檔最吃力。若每張 0.76 秒、逐張處理，3,000 張約 38 分鐘，所以不適合在切換照片時才全部即時解碼。
+
+FlashRaw 本身很快，採 MIT／Apache-2.0，但版本是 0.1.0，沒有列出 R5 Mark II、OM-1 第一代與三台目標 Sony，也不常態測試 Windows，暫不建議採用。
 
 ## 候選比較
 
-| 候選 | Documented | Birdy 的評估位置與限制 |
-| --- | --- | --- |
-| LibRaw | C++ 與 C API；原始碼支援 Windows、macOS、Linux 等平台；提供像素、處理必要 Metadata 與 Preview。 | 優先解碼基準。To Verify：每個 RAW 變體、工具版本、編譯功能與資源需求。 |
-| rawpy | Python wrapper，提供 Linux、macOS、Windows 的 64-bit wheels；可存取 RAW、Preview 與 RGB 處理。 | 適合未來 Python 實驗。不是另一套獨立解碼器，機型支援取決於實際連結的 LibRaw。 |
-| Rawler／DNGLab | Rust `rawler` crate 提供 RAW 像素與 Metadata；DNGLab 是使用該能力的 DNG 轉換工具。 | 可研究直接使用函式庫，並不要求 Birdy 先將照片轉成 DNG。官方提醒 Rawler API 尚未穩定，不遵循 SemVer。 |
-| RawSpeed | C++ RAW 解碼函式庫，專注第一階段像素解碼，不是完整顯示處理。 | 暫不作為單一涵蓋所有機型的首選。darktable 現行程式仍明確將 CR3 交給 LibRaw，不能用 darktable 支援 CR3 推論 RawSpeed 單獨支援。 |
-
-來源：[LibRaw 下載](https://www.libraw.org/download)、[LibRaw API](https://www.libraw.org/docs/API-overview.html)、[rawpy README](https://github.com/letmaik/rawpy/blob/main/README.md)、[DNGLab README](https://github.com/dnglab/dnglab#readme)、[RawSpeed README](https://github.com/darktable-org/rawspeed/blob/develop/README.rst)、[darktable CR3 路徑](https://github.com/darktable-org/darktable/blob/master/src/imageio/imageio_rawspeed.cc)。
-
-To Verify：函式庫的跨平台宣告不等於 Birdy 已完成三個系統的打包與實測；Rawler 在各平台的實際組建、依賴及執行亦待驗證。
-
-Documented：DNGLab README 註明 Windows 不屬官方支援平台，雖提供 Windows 預編譯檔，但該 build 未經測試。這是工具發布的限制，也提醒 Rawler 作為跨平台候選仍需實際驗證。[DNGLab 平台說明](https://github.com/dnglab/dnglab#installation)。
-
-## 四台相機的文件支援狀態
-
-| 相機與研究格式 | LibRaw 0.22 官方清單 | Rawler／DNGLab `main` 支援表 | 尚待實測 |
+| 候選 | Mac 與 Windows | 適合的語言 | 主要限制 |
 | --- | --- | --- | --- |
-| Canon EOS R5 Mark II，C-RAW `.CR3` | Documented：列出 EOS R5 Mark II。清單本身未逐項保證所有拍攝變體。 | Documented：以 `Canon EOS R5m2` 列出，Modes 包含 `craw`、`raw`。 | 使用者實際 C-RAW、Preview、RGB 結果與資源需求。 |
-| OM SYSTEM OM-1 第一代，`.ORF` | Documented：列出 OM-1，與 Mark II 分開。 | Documented：列出 `OM-1`，Modes 欄另標 `highres`。 | 一般 RAW 與特殊模式需分開核對，不據欄位文字推論所有模式已驗證。 |
-| Sony RX10 V，DSC-RX10M5，`.ARW` | To Verify：本次清單只見 RX10 至 IV，未找到 V 的明確條目。 | Documented：列出 `DSC-RX10M5`，Modes 為 `all`。 | 正式版本是否包含、RAW 變體與真實解碼。 |
-| Sony α7R VI，ILCE-7RM6，`.ARW` | To Verify：本次清單未找到 ILCE-7RM6 明確條目。 | Documented：列出 `ILCE-7RM6`，Modes 為 `all`。 | 正式版本是否包含、RAW 變體與真實解碼。 |
+| LibRaw | 都支援 | C、C++ 直接使用；Rust、Swift、C# 等可呼叫 C API；Python 用 rawpy | 新 Sony 需要開發版；RX10 V 未列出 |
+| Rawler | Mac 可用；Windows 執行檔由上游標明未經測試 | Rust；其他語言要自己包一層 | API 不穩定；α7R VI 有損壓縮尚未進正式版 |
+| macOS 內建（Core Image） | 只有 Mac | Swift、Objective-C | Windows 需另一套，兩邊的影像與清晰度分數可能不同 |
+| Windows 內建（Raw Image Extension） | 只有 Windows | 可使用 WIC 的語言 | 沒有找到微軟公布的逐機型清單，無法確認五台支援 |
+| RawSpeed | 可跨平台 | C++ | 不支援 R5 Mark II 的 CR3，也不支援 α7R VI 的新壓縮法 |
 
-來源：[LibRaw 0.22 支援相機](https://www.libraw.org/supported-cameras)、[DNGLab main 支援相機](https://github.com/dnglab/dnglab/blob/main/SUPPORTED_CAMERAS.md)。前者註明以啟用完整功能的編譯為條件。後者是開發分支文件，不代表任意已發布 crate 或預編譯版本都有相同支援；`all` 是上游表格的標示，不是 Birdy 實測結論。
+語言不會限制這項工作。Rust、C++、Python 都有現成的路；其他語言可以走 LibRaw 的 C API。
 
-Documented：本次重新核對 Sony 官方來源，RX10 V 對應 DSC-RX10M5，規格列 ARW 5.0；ILCE-7RM6 對應 α7R VI，規格列 ARW 6.0。不能以 RX10 IV、RX100 V 或 α7R V 的支援替代。[RX10 V 規格](https://www.sony.jp/cyber-shot/products/DSC-RX10M5/spec.html)、[α7R VI 型號](https://helpguide.sony.net/ilc/2620/v1/en/index.html)、[ILCE-7RM6 規格](https://www.sony.com/electronics/support/e-mount-body-ilce-7-series/ilce-7rm6/specifications)。
+Documented：rawpy 正式版搭配 LibRaw 正式版，所以 `pip install rawpy` 拿到的版本不含三台新 Sony 的正式支援。實驗需用搭配新快照的預發版，或自行編譯。[rawpy 說明](https://github.com/letmaik/rawpy#stable-vs-pre-release)。
 
-To Verify：LibRaw 清單未列出 Sony 兩台，不等於已證明無法解碼；需再對照指定版本的程式碼、發行說明與實際樣本。也不能用某商業產品、付費支援方案或開發快照的支援，推論開源穩定版具有相同能力。
+Documented：LibRaw 不以高品質成像為目標，內建的 RGB 轉換只供基本用途。Birdy 需要的是一致的分析影像，要實測是否足夠。[About LibRaw](https://www.libraw.org/about)。
 
-## 版本與授權
+其他來源：[DNGLab 平台說明](https://github.com/dnglab/dnglab#installation)、[RawSpeed 機型資料](https://github.com/darktable-org/rawspeed/blob/develop/data/cameras.xml)、[RawSpeed ARW 程式](https://github.com/darktable-org/rawspeed/blob/develop/src/librawspeed/decoders/ArwDecoder.cpp)。
 
-Documented：查閱時 LibRaw 下載頁的 release 標題仍寫 0.22.2，但下載連結與更新章節已列 0.22.3，存在頁內不一致。未來實驗應固定實際取得的 tag／版本及編譯功能，避免只記「最新版」。[LibRaw 下載頁](https://www.libraw.org/download)。
+## 授權
 
-Documented：rawpy 穩定版使用穩定 LibRaw，預發版可使用較新快照；官方提供 `rawpy.libraw_version` 與 `rawpy.libraw_version_compiled` 查核實際版本。換用 wrapper 不會自動獲得尚未包含的機型支援。[rawpy 版本說明](https://github.com/letmaik/rawpy/blob/main/README.md#stable-vs-pre-release)。
+以下是上游宣告的授權，不是法律意見。
 
-| 候選 | 上游宣告授權 | 後續需確認 |
+| 候選 | 授權 | 對 Birdy 的意義 |
 | --- | --- | --- |
-| LibRaw | LGPL 2.1 或 CDDL 1.0，可選其一。 | 實際發行方式、修改及第三方可選功能的條件。 |
-| rawpy | wrapper 為 MIT；底層 LibRaw 仍有獨立授權。 | 隨程式散布的所有元件，不能只看 wrapper 授權。 |
-| Rawler | crate manifest 宣告 LGPL-2.1。 | 固定版本的 LICENSE、依賴與散布條件。 |
-| RawSpeed | README 宣告 LGPL v2。 | 固定版本的完整條款及依賴。 |
+| LibRaw | LGPL 2.1 或 CDDL 1.0，擇一 | 閉源或收費 app 也有可行的使用方式，需附授權並公開對 LibRaw 本身的修改 |
+| rawpy | MIT，底層 LibRaw 另計 | 要同時遵守兩者 |
+| Rawler | LGPL 2.1 | Rust 預設把函式庫編進程式，閉源發布前要先確認如何符合 LGPL |
 
-來源：[LibRaw 授權](https://www.libraw.org/about#licensing)、[rawpy README 與授權檔](https://github.com/letmaik/rawpy)、[Rawler Cargo.toml](https://github.com/dnglab/dnglab/blob/main/rawler/Cargo.toml)、[RawSpeed README](https://github.com/darktable-org/rawspeed/blob/develop/README.rst)。這裡只記上游宣告，不據此替 Birdy 決定發布模式。
+LibRaw 另有 GPL 的 demosaic 套件，不要加入，以免 Birdy 受 GPL 約束。來源：[LibRaw 授權](https://www.libraw.org/about#licensing)、[Rawler Cargo.toml](https://github.com/dnglab/dnglab/blob/main/rawler/Cargo.toml)、[rawpy](https://github.com/letmaik/rawpy)。
 
-## 未來 Experiment 01 的查核重點
+這些函式庫都在本機執行，解碼不需要網路。
 
-以下均為 To Verify，未開始執行，依使用者安排逐步進行。
+## 還要在電腦上證明的事
 
-- 固定候選函式庫、tag／commit、wrapper 版本、編譯功能、OS 與 CPU 架構。
-- 每台相機分別驗證 Preview 提取、RAW 像素解碼、RGB 產生，保留失敗與不支援情況。
-- 比較本機記憶體、讀檔及各處理階段耗時；目前沒有速度數字或勝出工具。
-- 保留原始 RAW，固定降噪、銳化與縮放條件，避免它們改變鳥眼清晰度分析。
-- AF Metadata 的可用性仍交由 Experiment 02 獨立確認。
+以下全是 To Verify，做法接 [Experiment 01](feasibility-experiments.md#experiment-01--raw-reading含-cr3)，由使用者安排後才執行。R5 Mark II 可以先用現有照片，其他四台要先有樣本。
 
-Hypothesis：跨平台解碼可讓後續影像分析使用相同輸入處理邏輯，減少對 Apple 系統 RAW 更新的依賴。To Verify：不同平台與組建的輸出一致性，以及四台相機的實際支援，尚無實測證據。
+1. 其他四台相機的檔案裡有哪些內嵌預覽、尺寸多大；五台都要確認預覽的方向。
+2. 用 LibRaw 開發版完整解碼，確認尺寸、方向與顏色正常；RX10 V 與 α7R VI 的三種壓縮方式都要試。
+3. 同一張照片的鳥眼，並排比較內嵌預覽與完整解碼，確認清晰度排序是否一致。
+4. 量測讀檔、取預覽、解碼、轉彩色各花多久，以及記憶體用量。
+5. 在 Windows 重跑同一批檔案，確認解出的像素與 Mac 相同。

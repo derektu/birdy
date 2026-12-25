@@ -23,7 +23,7 @@ Birdy 是鳥類照片的 culling app，在 Mac 與 Windows 上執行，照片在
 | Sony α7R VI | ILCE-7RM6 | `.ARW` |
 | Sony α1 II | ILCE-1M2 | `.ARW` |
 
-這是產品至少要支援的範圍，不代表已經驗證。各機型的查核進度見 [技術研究](research/technical-research.md) 與 [RAW 函式庫研究](research/cross-platform-raw-libraries.md)；α1 II 尚未查核。
+這是產品至少要支援的範圍，不代表已經驗證。各機型的查核進度見 [技術研究](research/technical-research.md) 與 [RAW 函式庫研究](research/cross-platform-raw-libraries.md)；α1 II 的 AF 資訊尚未查核。
 
 每個機型與 RAW 變體分開確認。其他世代或同品牌機型的結果不能代替。
 

@@ -9,14 +9,14 @@
 | ID | 狀態 | 問題或假設 | 預計釐清方式 |
 | --- | --- | --- | --- |
 | CAM-01 | Documented + To Verify | OM-1 第一代與 Sony ILCE-7RM6 已列在 Apple macOS 26 RAW 清單；實際 Mac OS、RAW 變體與特殊模式是否適用？ | Experiment 01，記錄版本與各機型樣本。來源見技術研究。 |
-| CAM-02 | To Verify | Sony RX10 V（DSC-RX10M5）的 Mac 原生 RAW 支援與最低適用版本為何？ | 查核指定 OS 的官方清單，再安排 Experiment 01；尚未確認不等於不支援。 |
+| CAM-02 | Documented + To Verify | Sony RX10 V（DSC-RX10M5）列在 Apple macOS 27 RAW 清單，未列在 macOS 26；實際樣本能否讀取？ | Experiment 01。來源見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。 |
 | CAM-03 | To Verify | OM-1 ORF、RX10 V ARW、α7R VI ARW 各自能否提取 Preview 並完整解碼？ | Experiment 01，按機型、變體與工具列相容性表。 |
-| CAM-04 | To Verify | 具體 LibRaw 版本對 RX10 V 與 α7R VI 的支援為何？ | 先核對版本與清單，再安排樣本驗證，不借用前代結論。 |
+| CAM-04 | Documented + To Verify | LibRaw 開發版列出 α7R VI 與 α1 II，未列出 RX10 V；RX10 V 是否仍能正確解碼？ | Experiment 01，以固定的開發版測真實樣本。來源見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。 |
 
 | ID | 狀態 | 問題或假設 | 預計釐清方式 |
 | --- | --- | --- | --- |
 | RAW-01 | To Verify | 使用者的 Mac、macOS 與工具版本是否能讀取實際 R5 Mark II C-RAW？ | Experiment 01，以真實樣本分工具測試。 |
-| RAW-02 | To Verify | 檔案是否有可提取的 Embedded JPEG，其尺寸與方向為何？縮圖是否由 RAW 另行生成？ | Experiment 01，分辨輸出來源。 |
+| RAW-02 | To Verify | R5 Mark II 測試照片含原尺寸 JPEG（見 [實測](cross-platform-raw-libraries.md#r5-mark-ii-實測)）；其方向是否正確，細節是否足以判斷鳥眼？ | Experiment 01、04，與完整解碼比較。 |
 | RAW-03 | To Verify | 完整解碼的輸出尺寸、有效區域、色彩及處理設定為何？ | Experiment 01，核對輸出與設定。 |
 | RAW-04 | Hypothesis + To Verify | Preview 可能足以找鳥，但未必足以判讀小鳥眼睛。 | Experiment 01、03、04，比較不同輸入的結果。 |
 | RAW-05 | To Verify | 讀取、Preview 提取、完整解碼的耗時與記憶體需求是否適合本機？ | Experiment 01，先量測基準，不預設門檻。 |
