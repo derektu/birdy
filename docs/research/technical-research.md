@@ -10,14 +10,14 @@
 | --- | --- | --- | --- |
 | Canon EOS R5 Mark II | 使用者指定 C-RAW `.CR3`，支援背景見下節。 | Documented：Apple 支援清單列出。To Verify：實際 C-RAW。 | To Verify：實際欄位、座標與鳥眼資訊。 |
 | OM SYSTEM OM-1 第一代 | Documented：官方規格列出 12-bit 無損壓縮 RAW，官方 FAQ 列出 ORF。 | Documented：Apple macOS 26 清單列為 Olympus OM-1。To Verify：實際模式與樣本。 | Documented：ExifTool 有 OM 相關 AF 標籤。To Verify：此機型實際寫入與可解析內容。 |
-| Sony RX10 V（DSC-RX10M5） | Documented：Sony 規格列出 ARW 5.0 RAW；Sony 說明 RAW 副檔名為 `.ARW`。 | To Verify：尚未確認指定 macOS 版本的官方支援。 | To Verify：此機型是否記錄 AF 位置及解析工具支援。 |
+| Sony RX10 V（DSC-RX10M5） | Documented：Sony 規格列出 ARW 5.0 RAW；Sony 說明 RAW 副檔名為 `.ARW`。 | Documented：Apple macOS 27 清單列出，macOS 26 清單未列。To Verify：實際樣本。 | To Verify：此機型是否記錄 AF 位置及解析工具支援。 |
 | Sony α7R VI（ILCE-7RM6） | Documented：Sony 規格列出 ARW 6.0 RAW。 | Documented：Apple macOS 26 清單列出 ILCE-7RM6。To Verify：各 RAW 變體與樣本。 | To Verify：此機型是否記錄 AF 位置及解析工具支援。 |
 
 來源：[OM-1 第一代規格](https://jp.omsystem.com/product/dslr/om-omd/om/om1/spec.html)、[OM-1 ORF 官方 FAQ](https://digital-faq.jp.omsystem.com/faq/public/app/servlet/qadoc?QID=007075-1)、[Sony RX10 V 規格](https://www.sony.jp/cyber-shot/products/DSC-RX10M5/spec.html)、[Sony RAW 副檔名說明](https://www.sony.ie/electronics/support/compact-cameras-dsc-rx-series/dsc-rx10m5/articles/00024655)、[Sony ILCE-7RM6 規格](https://www.sony.com/electronics/support/e-mount-body-ilce-7-series/ilce-7rm6/specifications)、[α7R VI 型號對應](https://helpguide.sony.net/ilc/2620/v1/en/index.html)、[Apple macOS 26 RAW 清單](https://support.apple.com/en-gu/122870)。查閱日期：2026-11-02。
 
-Documented：Apple 清單的可檢索內容與使用者回報均支持 OM-1、ILCE-7RM6 已列入。Apple 頁面本次直接擷取遇到限流，因此不對未讀到的個別註腳或所有特殊拍攝模式作保證。RX10 V 未取得足夠證據，保留 To Verify，不宣稱不支援。
+Documented：Apple 清單的可檢索內容與使用者回報均支持 OM-1、ILCE-7RM6 已列入。Apple 頁面本次直接擷取遇到限流，因此不對未讀到的個別註腳或所有特殊拍攝模式作保證。各 macOS 版本的機型差異見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。
 
-Documented：本次查閱的 LibRaw 0.22 清單列出 OM-1；Sony 區段列出 RX10 至 IV，未找到 RX10 V 或 ILCE-7RM6 的明確條目。To Verify：這兩台 Sony 在具體 LibRaw 版本的支援，不把「未列出」當成無法解碼的實測結論。[LibRaw 相機清單](https://www.libraw.org/supported-cameras)。
+LibRaw 與 Rawler 對各機型及壓縮方式的支援見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。
 
 To Verify：各機型的 Embedded Preview、完整解碼、裁切、Orientation、RAW 壓縮模式與特殊拍攝模式。相同副檔名不保證相同資料變體；各機型與工具版本分開驗證。
 

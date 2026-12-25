@@ -9,9 +9,9 @@
 | ID | 狀態 | 問題或假設 | 預計釐清方式 |
 | --- | --- | --- | --- |
 | CAM-01 | Documented + To Verify | OM-1 第一代與 Sony ILCE-7RM6 已列在 Apple macOS 26 RAW 清單；實際 Mac OS、RAW 變體與特殊模式是否適用？ | Experiment 01，記錄版本與各機型樣本。來源見技術研究。 |
-| CAM-02 | To Verify | Sony RX10 V（DSC-RX10M5）的 Mac 原生 RAW 支援與最低適用版本為何？ | 查核指定 OS 的官方清單，再安排 Experiment 01；尚未確認不等於不支援。 |
+| CAM-02 | Documented + To Verify | Sony RX10 V（DSC-RX10M5）列在 Apple macOS 27 RAW 清單，未列在 macOS 26；實際樣本能否讀取？ | Experiment 01。來源見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。 |
 | CAM-03 | To Verify | OM-1 ORF、RX10 V ARW、α7R VI ARW 各自能否提取 Preview 並完整解碼？ | Experiment 01，按機型、變體與工具列相容性表。 |
-| CAM-04 | To Verify | 具體 LibRaw 版本對 RX10 V 與 α7R VI 的支援為何？ | 先核對版本與清單，再安排樣本驗證，不借用前代結論。 |
+| CAM-04 | Documented + To Verify | LibRaw 開發版列出 α7R VI 與 α1 II，未列出 RX10 V；RX10 V 是否仍能正確解碼？ | Experiment 01，以固定的開發版測真實樣本。來源見 [RAW 函式庫研究](cross-platform-raw-libraries.md#機型支援)。 |
 
 | ID | 狀態 | 問題或假設 | 預計釐清方式 |
 | --- | --- | --- | --- |
