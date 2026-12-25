@@ -1,6 +1,6 @@
 # 連拍分組：怎麼判斷幾乎是同一張
 
-查閱日期：2026-12-25。本文是桌面研究，沒有讀取測試照片，也沒有執行實驗。證據標記見 [專案說明](../project.md#研究紀錄)。小測試的做法見 [Experiment 05](feasibility-experiments.md#experiment-05--burst-grouping)。
+查閱日期：2026-12-25。本文是桌面研究；用測試照片驗證的結果記在 [Experiment 05](feasibility-experiments.md#第一步結果只用拍攝時間)。證據標記見 [專案說明](../project.md#研究紀錄)。小測試的做法見 [Experiment 05](feasibility-experiments.md#experiment-05--burst-grouping)。
 
 ## 建議
 
@@ -40,7 +40,7 @@
 | RX10 V | `SequenceImageNumber`、`SequenceFileNumber`、`SequenceLength` | 這台列在該表的適用機型中 |
 | α7R VI、α1 II | 同上 | 原始碼註明 `SequenceFileNumber` 在這兩台「有時數值不對」；`SequenceImageNumber` 沒有這個註記，優先採用 |
 
-有使用者在論壇說 R5 Mark II 的時間精確到毫秒，並說檔案裡有連拍的唯一編號，但沒有指出欄位名稱（[討論串](https://www.fredmiranda.com/forum/topic/1946585/)）。這是個人說法，要用實際檔案確認。
+有使用者在論壇說 R5 Mark II 的檔案裡有連拍的唯一編號，但沒有指出欄位名稱（[討論串](https://www.fredmiranda.com/forum/topic/1946585/)）。這是個人說法，尚未確認。
 
 以時間為主的理由：
 
@@ -51,7 +51,7 @@
 要處理的狀況：
 
 - **時間不夠細。** R5 Mark II 電子快門最高約每秒 30 張（[Canon](https://www.canon-europe.com/cameras/eos-r5-mark-ii/specifications/)），相隔約 33 毫秒；OM-1 鎖定對焦與曝光時最高每秒 120 張（[DPReview](https://www.dpreview.com/?p=293259)），相隔約 8 毫秒。只有整秒時排不出順序，要讀 `SubSecTimeOriginal`；時間相同時再看張號與檔名。
-- **間隔多久算斷開。** 使用者平常用每秒 15、20 或 30 張，正常間隔約 67、50、33 毫秒。建議從 **0.5 秒**開始試：相鄰兩張相差不到 0.5 秒算同一段，等於容許中間少掉約 7 到 14 張，可吸收緩衝區滿時變慢或已刪掉幾張的情況。放開後 0.5 秒內再按，也會算同一段。0.5 秒是推算的起點，由測試決定。
+- **間隔多久算斷開。** 使用者平常用每秒 15、20 或 30 張，正常間隔約 67、50、33 毫秒。建議從 **0.5 秒**開始試：相鄰兩張相差不到 0.5 秒算同一段，等於容許中間少掉約 7 到 14 張，可吸收緩衝區滿時變慢或已刪掉幾張的情況。放開後 0.5 秒內再按，也會算同一段。R5 Mark II 每秒約 20 張的測試照片支持這個起點，其他速度與相機待驗證。
 - **只有整秒時。** 0.5 秒的規則不能用，暫以相差不超過 1 秒算同一段，再用張號重新從 1 開始的位置輔助切開。
 - **停很久的鳥。** 一段可能有幾百張，這時靠第二層再細分。
 

@@ -1,6 +1,6 @@
 # 尚未確認的問題與假設
 
-本清單沒有實測結論。五項實驗都是 Planned／尚未開始。技術背景與來源見 [technical-research.md](technical-research.md)，預計方法與成功條件見 [feasibility-experiments.md](feasibility-experiments.md)。
+Experiment 05 已有第一步結果，其他實驗都是 Planned／尚未開始。技術背景與來源見 [technical-research.md](technical-research.md)，預計方法與成功條件見 [feasibility-experiments.md](feasibility-experiments.md)。
 
 ## 讀取與影像輸入
 
@@ -75,8 +75,8 @@
 | ID | 狀態 | 問題或假設 |
 | --- | --- | --- |
 | GRP-01 | To Verify | 依[已確認的定義](burst-grouping.md#幾乎同一張的定義)，使用者重複標註同一段時，切開的位置是否一致？ |
-| GRP-02 | To Verify | 各機型的拍攝時間有多精確，連拍張號是否存在且可靠？預拍功能會不會影響？ |
-| GRP-03 | To Verify | 間隔多久算另一段連拍？0.5 秒的起點是否合用？ |
+| GRP-02 | To Verify | R5 Mark II 的時間精度是 10 毫秒；其他機型有多精確？連拍張號是否存在且可靠？預拍功能會不會影響？ |
+| GRP-03 | To Verify | 0.5 秒在 R5 Mark II 每秒約 20 張時[切得乾淨](feasibility-experiments.md#第一步結果只用拍攝時間)；其他速度與相機是否也合用？放開後 1 秒內再按，算不算同一段？ |
 | GRP-04 | Hypothesis + To Verify | 裁出鳥再比較，能否分出轉頭與閉眼，同時不把模糊當成不同？ |
 | GRP-05 | To Verify | 幾千張照片在使用者的 Mac 與 Windows 上要算多久？ |
 | GRP-06 | To Verify | Sony 三台的 ARW 是否都有連拍張號，每次按快門是否從 1 重新開始？需要 Sony 樣本，Experiment 05 的 R5 Mark II 照片無法回答。 |
