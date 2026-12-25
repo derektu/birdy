@@ -16,7 +16,7 @@
 | ID | 狀態 | 問題或假設 | 預計釐清方式 |
 | --- | --- | --- | --- |
 | RAW-01 | To Verify | 使用者的 Mac、macOS 與工具版本是否能讀取實際 R5 Mark II C-RAW？ | Experiment 01，以真實樣本分工具測試。 |
-| RAW-02 | To Verify | 檔案是否有可提取的 Embedded JPEG，其尺寸與方向為何？縮圖是否由 RAW 另行生成？ | Experiment 01，分辨輸出來源。 |
+| RAW-02 | To Verify | R5 Mark II 測試照片含原尺寸 JPEG（見 [實測](cross-platform-raw-libraries.md#r5-mark-ii-實測)）；其方向是否正確，細節是否足以判斷鳥眼？ | Experiment 01、04，與完整解碼比較。 |
 | RAW-03 | To Verify | 完整解碼的輸出尺寸、有效區域、色彩及處理設定為何？ | Experiment 01，核對輸出與設定。 |
 | RAW-04 | Hypothesis + To Verify | Preview 可能足以找鳥，但未必足以判讀小鳥眼睛。 | Experiment 01、03、04，比較不同輸入的結果。 |
 | RAW-05 | To Verify | 讀取、Preview 提取、完整解碼的耗時與記憶體需求是否適合本機？ | Experiment 01，先量測基準，不預設門檻。 |

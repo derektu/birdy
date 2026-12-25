@@ -1,6 +1,6 @@
 # 解開 RAW：做法、機型支援與授權
 
-查閱日期：2026-12-25。這是文件與原始碼研究，沒有解過任何一張照片。證據標記沿用 [專案說明](../project.md#研究紀錄)。
+查閱日期：2026-12-25。這是文件與原始碼研究，加上 R5 Mark II 測試照片的 Metadata 讀取結果；還沒有完整解碼過任何一張照片。證據標記沿用 [專案說明](../project.md#研究紀錄)。
 
 ## 結論
 
@@ -43,12 +43,25 @@ Hypothesis：LibRaw 沒列出 RX10 V，仍可能解得開，因為 Sony 的解�
 
 | 相機 | 預覽大小 | 能否 100% 看鳥眼 |
 | --- | --- | --- |
-| R5 Mark II | Documented：CR3 格式含原尺寸 JPEG，另有約 1620 像素寬的小圖。To Verify：本機型的確切尺寸。 | Hypothesis：多半可以。 |
+| R5 Mark II | 測試照片實測為原尺寸，見 [R5 Mark II 實測](#r5-mark-ii-實測)。 | 像素足夠。To Verify：細節是否足以判斷鳥眼。 |
 | OM-1 | Documented：有開發者記錄 ORF 統一存 3200×2400，沒有點名 OM-1。To Verify：OM-1 的實際尺寸。 | Hypothesis：不夠。若確為此尺寸，長邊約為原圖六成，需要完整解碼。 |
 | α1 II | Documented：前代 α1 有使用者回報含 1616×1080 與原尺寸兩張。To Verify：α1 II 是否相同。 | 有原尺寸圖才可以；1616×1080 不夠。 |
 | α7R VI、RX10 V | To Verify：沒有找到可靠的尺寸紀錄。 | 未知。 |
 
 來源：[CR3 格式研究](https://github.com/lclevy/canon_cr3)、[Rawler CR3 程式](https://github.com/dnglab/dnglab/blob/main/rawler/src/decoders/cr3.rs)、[ORF 預覽](https://github.com/rawtonic-app/rawtonic/pull/1109)、[α1 討論](https://www.lightroomqueen.com/community/threads/sony-a1-support.42388/)。
+
+### R5 Mark II 實測
+
+2026-12-25 在使用者的 Mac 上，以 ExifTool 13.55 唯讀讀取 [測試照片](../project.md#測試照片) 全部 619 張 CR3（相機韌體 1.3.2）。
+
+| 照片尺寸 | 張數 | 原尺寸 JPEG 大小（最小／中位數／最大） | CR3 大小中位數 |
+| --- | --- | --- | --- |
+| 8192×5464 | 297 | 2.5／3.7／4.8 MB | 24.4 MB |
+| 5088×3392 | 322 | 0.84／1.27／1.85 MB | 9.8 MB |
+
+- 每張都有三個 JPEG：160×120 縮圖、1620×1080 預覽，以及與照片同尺寸的 `JpgFromRaw`。
+- 讀完 619 張的 Metadata 約 26 秒，只跑一次，不含取出或顯示 JPEG。
+- 限制：原尺寸數字來自 `Track1` 的 Metadata，只抽 10 張核對 JPEG 檔頭；縮圖與預覽的尺寸也只核對這 10 張。沒有檢視影像內容，也不能推論到其他韌體、拍攝設定或相機。
 
 使用預覽時要注意：
 
@@ -106,7 +119,7 @@ LibRaw 另有 GPL 的 demosaic 套件，不要加入，以免 Birdy 受 GPL 約�
 
 以下全是 To Verify，做法接 [Experiment 01](feasibility-experiments.md#experiment-01--raw-reading含-cr3)，由使用者安排後才執行。R5 Mark II 可以先用現有照片，其他四台要先有樣本。
 
-1. 列出每個檔案的所有內嵌預覽、尺寸與方向，確認最大一張是不是原尺寸。
+1. 其他四台相機的檔案裡有哪些內嵌預覽、尺寸多大；五台都要確認預覽的方向。
 2. 用 LibRaw 開發版完整解碼，確認尺寸、方向與顏色正常；RX10 V 與 α7R VI 的三種壓縮方式都要試。
 3. 同一張照片的鳥眼，並排比較內嵌預覽與完整解碼，確認清晰度排序是否一致。
 4. 量測讀檔、取預覽、解碼、轉彩色各花多久，以及記憶體用量。
