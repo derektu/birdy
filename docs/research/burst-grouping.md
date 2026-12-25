@@ -36,7 +36,7 @@
 | R5 Mark II | `BurstShotNumber`：單張與每段第一張是 1，之後逐張加 1 | 常見的 `SequenceNumber` 在這台永遠是 0，不能用 |
 | OM-1 | `DriveMode` 含張號，也能標示 ProCapture；`SpecialMode` 含序號 | 文件沒有針對 OM-1 第一代確認 |
 | RX10 V | `SequenceImageNumber`、`SequenceFileNumber`、`SequenceLength` | 這台列在該表的適用機型中 |
-| α7R VI、α1 II | 同上 | 原始碼註明 `SequenceFileNumber` 在這兩台「有時數值不對」，只能當輔助 |
+| α7R VI、α1 II | 同上 | 原始碼註明 `SequenceFileNumber` 在這兩台「有時數值不對」；`SequenceImageNumber` 沒有這個註記，優先採用 |
 
 有使用者在論壇說 R5 Mark II 的時間精確到毫秒，並說檔案裡有連拍的唯一編號，但沒有指出欄位名稱（[討論串](https://www.fredmiranda.com/forum/topic/1946585/)）。這是個人說法，要用實際檔案確認。
 
@@ -49,8 +49,22 @@
 要處理的狀況：
 
 - **時間不夠細。** R5 Mark II 電子快門最高約每秒 30 張（[Canon](https://www.canon-europe.com/cameras/eos-r5-mark-ii/specifications/)），相隔約 33 毫秒；OM-1 鎖定對焦與曝光時最高每秒 120 張（[DPReview](https://www.dpreview.com/?p=293259)），相隔約 8 毫秒。只有整秒時排不出順序，要讀 `SubSecTimeOriginal`；時間相同時再看張號與檔名。
-- **緩衝區滿了會變慢。** 斷點用固定秒數容易誤切。起點可設為 1 秒，再看那一段平常的間隔調整。1 秒是猜測，等測試決定。
+- **間隔多久算斷開。** 使用者平常用每秒 15、20 或 30 張，正常間隔約 67、50、33 毫秒。建議從 **0.5 秒**開始試：相鄰兩張相差不到 0.5 秒算同一段，等於容許中間少掉約 7 到 14 張，可吸收緩衝區滿時變慢或已刪掉幾張的情況。放開後 0.5 秒內再按，也會算同一段。0.5 秒是推算的起點，由測試決定。
+- **只有整秒時。** 0.5 秒的規則不能用，暫以相差不超過 1 秒算同一段，再用張號重新從 1 開始的位置輔助切開。
 - **停很久的鳥。** 一段可能有幾百張，這時靠第二層再細分。
+
+### Sony 相機裡的連拍群組
+
+α1 II、α7R VI 與 RX10 V 都有「Display as Group」，回放時把一次連拍收成一組（[α1 II](https://helpguide.sony.net/ilc/2440/v1/en/contents/0506M_grouping_display.html)、[α7R VI](https://helpguide.sony.net/ilc/2620/v1/en/contents/0506M_grouping_display.html)、[RX10 V](https://helpguide.sony.net/dsc/2610/v1/en/contents/0506M_grouping_display.html)）。
+
+| 問題 | 目前的答案 | 證據 |
+| --- | --- | --- |
+| 回放的群組記在哪裡？ | 看來靠記憶卡上的影像資料庫。說明書指出，照片在電腦處理過，或記憶卡在其他裝置用過，可能「無法顯示為一組」，並要使用者修復資料庫。[α1 II 說明](https://helpguide.sony.net/ilc/2440/v1/en/contents/0601_recover_image_db.html) | Documented：上述現象。Hypothesis：群組關係存在資料庫，說明書沒有明說 |
+| RAW 裡有群組編號嗎？ | ExifTool 13.68 認得的一般連拍欄位只有張號與連拍模式，沒有群組編號。有編號的是另一種功能 Pixel Shift | Documented：工具認得的範圍。不能證明檔案裡一定沒有 |
+| 複製到電腦後還在嗎？ | 只複製照片時，資料庫不會跟著來。張號寫在照片檔裡，原樣複製不會消失 | Hypothesis：依檔案結構推論 |
+| 能還原成同一組嗎？ | 可以從時間加張號推回：張號從 1 重新開始，就是新的一次連拍 | To Verify：三台的實際 ARW |
+
+因此 Birdy 不依賴 Sony 的群組，而是用時間切，再拿張號核對。
 
 ## 第二層：在同一段裡比較畫面
 

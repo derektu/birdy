@@ -70,15 +70,16 @@
 
 ## 連拍分組
 
-背景見 [連拍分組](burst-grouping.md)，都由 Experiment 05 釐清。
+背景見 [連拍分組](burst-grouping.md)，除另外註明外，由 Experiment 05 釐清。
 
 | ID | 狀態 | 問題或假設 |
 | --- | --- | --- |
 | GRP-01 | To Verify | 「幾乎同一張」的定義是否符合使用者的判斷？ |
 | GRP-02 | To Verify | 各機型的拍攝時間有多精確，連拍張號是否存在且可靠？預拍功能會不會影響？ |
-| GRP-03 | To Verify | 間隔多久算另一段連拍？ |
+| GRP-03 | To Verify | 間隔多久算另一段連拍？0.5 秒的起點是否合用？ |
 | GRP-04 | Hypothesis + To Verify | 裁出鳥再比較，能否分出轉頭與閉眼，同時不把模糊當成不同？ |
 | GRP-05 | To Verify | 幾千張照片在使用者的 Mac 與 Windows 上要算多久？ |
+| GRP-06 | To Verify | Sony 三台的 ARW 是否都有連拍張號，每次按快門是否從 1 重新開始？需要 Sony 樣本，Experiment 05 的 R5 Mark II 照片無法回答。 |
 
 ## 保留給後續研究的決策
 
