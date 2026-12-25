@@ -8,7 +8,7 @@
 - **單張分四種結果：清楚、模糊、沒有鳥眼、無法判斷。** 清晰度只看鳥，照片裡沒有鳥眼就建議淘汰。只有明顯的才下結論，中間地帶都歸「無法判斷」。一個適用所有照片的分數門檻，目前沒有證據支持。
 - **做法分兩段**：先找到眼睛，再用原始解析度量那一小塊。兩段分開驗收，才知道錯在哪裡。
 - **清晰度先用傳統量測**，扣掉雜訊的影響。資料夠多、傳統方法確實不夠時，再訓練小模型。
-- **最大的缺口是找鳥眼的模型**：查到的現成模型不是授權有限制，就是沒有在遠距離小鳥上證明準確度。第一個測試先用現成模型在自己電腦上找眼睛，找錯的另外記，不算成清晰度判錯。
+- **找鳥眼的做法已有人用在產品上**：SuperPicky 先用 YOLO 找鳥，再用另一個模型找眼睛。技術上可行，剩下的缺口是授權，以及遠距離小鳥的準確度。第一個測試先用現成模型在自己電腦上找眼睛，找錯的另外記，不算成清晰度判錯。
 
 ## 找鳥
 
@@ -32,6 +32,7 @@ Documented：下列模型的程式與權重都是 Apache 2.0，可離線執行�
 | --- | --- | --- | --- |
 | [eye-pose-v0](https://huggingface.co/synthet/eye-pose-v0) | Documented：作者在 CUB 驗證集得到 pose mAP50-95 0.983；作者提醒遠距離野外照片可能不同 | 權重 AGPL-3.0；訓練照片限非商業研究與教育 | 適合在自己電腦上試，不適合直接當產品的定案 |
 | [SuperAnimal-Bird](https://huggingface.co/DeepLabCut/DeepLabCutModelZoo-SuperAnimal-Bird/tree/main) | 頁面沒有列準確度與眼睛標註點 | 頁面沒有列。同系列的[四足動物模型](https://huggingface.co/mwmathis/DeepLabCutModelZoo-SuperAnimal-Quadruped)限非商業學術用途 | 授權問清楚之前不採用 |
+| [SuperBirdEye](https://github.com/triple333sR9/SuperBirdEye)（SuperPicky 使用） | Documented：誤差容許圖片寬高的 5% 時，左右眼正確率都約 97.7%；測試照片與訓練照片同樣來自 CUB | repo 沒有授權檔；訓練照片限非商業研究與教育 | 證明小型專用模型可行，但權重不能直接拿來用 |
 | 自己訓練 | 沒有數據 | 可以自己掌握，前提是照片與基礎模型的條款都允許 | 長期最乾淨，但需要多樣的標註照片 |
 
 公開資料也有缺口：
@@ -95,11 +96,55 @@ Documented：2026 年一個動態模糊模型，在 CUHK 資料集圈出模糊�
 
 | 軟體 | Documented 的做法 | 可以參考 |
 | --- | --- | --- |
-| [SuperPicky](https://github.com/jamesphotography/SuperPicky) | 免費、開源，支援 Mac 與 Windows。用頭部清晰度、美感與對焦點評分，在同一批內排百分比；[眼睛與嘴都看不到時最多 1 星](http://superpicky.app/tutorial/450/05-results) | 與 Birdy 最接近，可當對照組。它同時用相對排名與一條最低清晰度門檻 |
+| [SuperPicky](#superpicky-的程式怎麼做) | 免費，支援 Mac 與 Windows，與 Birdy 最接近 | 見下一節 |
 | [RawCull](https://rawcull.netlify.app/blog/2026/03/25/sharpness-scoring) | 以預設 512 px 的縮圖評分，ISO 越高先模糊越多，分數只在同一批內有意義 | ISO 補償與「不跨批比較」。縮圖太小，不足以看遠距離鳥眼 |
 | [Lightroom Classic](https://helpx.adobe.com/lightroom-classic/help/assisted-culling.html) | 有眼睛對焦門檻，說明只提到人的眼睛 | 門檻由使用者拉動 |
 
-這些頁面都沒有提供「和人的判斷差多少」的數據。
+RawCull 與 Lightroom 的頁面沒有提供「和人的判斷差多少」的數據。
+
+## SuperPicky 的程式怎麼做
+
+只讀程式與文件，沒有執行，也沒有使用它的模型。[superpickyapp/Superpicky](https://github.com/superpickyapp/Superpicky) 已停止維護，說明指向 [jamesphotography/SuperPicky](https://github.com/jamesphotography/SuperPicky)，後者到 2026-12-25 仍在更新。以下以後者的 `b5be080` 為準，都是 Documented。
+
+**YOLO 找的是鳥，不是鳥眼。** 作者自己的[設計文件](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/docs/EXIFTOOL_13.61_UPGRADE_AND_BIRD_EYE_AF_DESIGN.md)也更正了這個說法。
+
+| 步驟 | 做法 |
+| --- | --- |
+| 讀圖 | 取出 RAW 內嵌的 JPEG，不解 RAW |
+| 找鳥 | 現成的 `yolo11l-seg`，用 COCO 的鳥類類別。第一次以 640 px 找；沒找到再以 1024 px 重找，並用鳥種辨識把關 |
+| 多隻鳥 | 選對焦點落在框內的那隻，否則選信心最高的 |
+| 找眼睛 | 把鳥裁下來縮成 416 px，由 [ResNet50 模型](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/core/keypoint_detector.py)輸出左眼、右眼、喙的位置，以及各自的可見度 |
+| 量清晰度 | 以眼睛為圓心、眼喙距離的 1.2 倍為半徑，在裁切圖上算 Tenengrad。量的是整個頭，不只眼睛 |
+| 高 ISO | ISO 800 以上每翻一倍扣 5% |
+| 看不到眼睛 | 可見度低於 0.5 最多 2 星；眼與喙都低於 0.3 給 1 星。不會標成「沒有鳥眼」 |
+| 對焦點 | 用 ExifTool 讀多家品牌。對焦點在鳥外、但頭部實測夠清楚時，以影像為準 |
+| 連拍 | 間隔 250 ms 內、至少 4 張，再用影像雜湊比對 |
+
+模型作者也試過 YOLOv8 找眼睛，最後列為最佳的是 [ResNet50](https://github.com/triple333sR9/SuperBirdEye/blob/cdf4cc3c69d8957c5ad420980577b89bfd29853d/README.md)。
+
+### 從它的實測學到的事
+
+- **沒找到眼睛不等於沒有眼睛。** 作者在一批 495 張照片中，發現 23% 的雙眼可見度低於 0.3，多數其實喙清楚、畫面銳利，早期版本因此把好照片打成零分。這支持把「沒有鳥眼」和「無法判斷」分開。
+- **小鳥的分數會虛高。** 同一個頭縮小後，畫質沒變，Tenengrad 卻變高；從 512 px 縮到 64 px，高出 171.5 分（滿分 1000）。作者改用公式扣除。[實測紀錄](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/docs/plans/2026-07-24-sharpness-size-compensation.md)。
+- **人工驗收容易被騙。** 作者做了 88 組盲評，起初像是新方法大勝，拆開後發現只是人偏好較大的鳥，而且許多組來自同一次拍攝。[盲評紀錄](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/docs/plans/2026-07-24-sharpness-normalization.md)。所以 Birdy 的測試要以不同連拍計數，並在同組內比較。
+- **可見度不能當清晰度。** 它挑連拍最佳照片時，[排序程式](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/core/burst_ranking.py)把 `left_eye`、`right_eye` 當成眼睛清晰度，但[寫入的值](https://github.com/jamesphotography/SuperPicky/blob/b5be08054877ddc0440ca18e423cefb8da484401/core/photo_processor.py)是可見度。Birdy 要把兩者存成不同欄位。
+
+### 能不能拿來用
+
+| 項目 | 授權 | 對 Birdy |
+| --- | --- | --- |
+| 程式 | `LICENSE` 檔是 AGPL-3.0，README 卻寫 GPL-3.0 | 抄進來再散布，Birdy 也得以相同授權開源 |
+| YOLO11 | [AGPL-3.0，權重也算](https://www.ultralytics.com/license)；不開源要買商業授權 | 以 Apache 2.0 的 RF-DETR 或 D-FINE 代替 |
+| 找眼模型 | 來源 repo 沒有授權檔；訓練用的 CUB 限非商業 | 沒有取得授權前不使用 |
+
+建議只學做法，不拿程式與模型。這是依公開條款的判斷，不是法律意見。
+
+### 對 Birdy 的影響
+
+- 找眼模型照這個架構做：先裁出鳥，再用小模型同時輸出眼、喙的位置與可見度。喙的位置可用來判斷頭在不在，也能估計頭的大小。
+- 清晰度分數要修正鳥的大小，第一輪測試把 SuperPicky 的扣分公式列為比較對象之一。
+- 要散布 Birdy 時，找眼模型需要自己訓練，照片來源要允許這個用途。
+- SuperPicky 的結果可以當對照組。是否在使用者的電腦上安裝它，由使用者決定。
 
 ## 程式語言
 
@@ -144,7 +189,7 @@ Birdy 先找眼睛、打分數、標出結果，使用者只檢查。方法由 B
 
 ### 怎麼評
 
-以「隨機選一張」和「整張照片的清晰度」作對照。下表的數字是建議值。
+以「隨機選一張」和「整張照片的清晰度」作對照。同一次拍攝的幾組連拍很相似，結果要另外按拍攝場景列出。下表的數字是建議值。
 
 | 要證明的事 | 建議的通過條件 |
 | --- | --- |
