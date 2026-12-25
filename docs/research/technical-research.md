@@ -43,6 +43,8 @@ To Verify：Orientation、有效影像區域、裁切、輸出尺寸、色彩與
 
 ## Canon AF Metadata
 
+各機型的欄位、座標換算與工具比較見 [讀取對焦位置](af-point-reading.md)。
+
 Documented：ExifTool 的 Canon 標籤文件描述 MakerNotes 中的 AFInfo 與 AFInfo2。下列欄位是查找目標，並不保證全部屬於同一記錄或由 R5 Mark II 寫出。[Canon Tags](https://exiftool.org/TagNames/Canon.html)、[ExifTool 官方原始文件](https://raw.githubusercontent.com/exiftool/exiftool/master/html/TagNames/Canon.html)。
 
 | 欄位 | 預計查核用途 |
