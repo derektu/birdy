@@ -26,6 +26,7 @@ Birdy 是鳥類照片的 culling app，目標是在 Mac 與 Windows 上執行，
 | 文件 | 內容 |
 | --- | --- |
 | [技術研究](docs/research/technical-research.md) | RAW、AF Metadata、鳥類偵測與清晰度評估 |
+| [鳥眼清晰度](docs/research/eye-sharpness.md) | 找鳥眼、量清晰度的方法與授權，以及第一輪小測試的設計 |
 | [RAW 函式庫研究](docs/research/cross-platform-raw-libraries.md) | 跨平台解碼候選、機型支援與授權 |
 | [Rust 可行性](docs/research/rust-feasibility.md) | 以 Rust 整合解碼、顯示與模型推論的評估 |
 | [可行性實驗](docs/research/feasibility-experiments.md) | 四項尚未開始的實驗計畫 |

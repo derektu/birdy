@@ -1,13 +1,13 @@
 # 可行性實驗計畫
 
-以下皆為未來計畫，沒有任何執行結果。目的在釐清可行性，不決定正式 App 架構或完整 Culling Workflow。
+除了狀態標為 In Progress 的實驗，以下都是還沒執行的計畫。目的在釐清可行性，不決定正式 App 架構或完整 Culling Workflow。
 
 | 實驗 | 狀態 | 執行紀錄 |
 | --- | --- | --- |
 | Experiment 01 — RAW Reading（含 CR3） | Planned | 尚未開始 |
 | Experiment 02 — AF Metadata | Planned | 尚未開始 |
 | Experiment 03 — Bird Detection | Planned | 尚未開始 |
-| Experiment 04 — Focus Assessment | Planned | 尚未開始 |
+| Experiment 04 — Focus Assessment | In Progress | 部分結果：[分辨模糊](eye-sharpness.md#測試結果分辨模糊) |
 
 不設定日期或期限，由使用者逐步安排。順序可依研究結果調整。Experiment 01 是建議起點；Experiment 04 是最重要的技術目標，不因編號而降低優先性。
 
@@ -97,7 +97,7 @@ To Verify：哪些本機候選能找出使用者照片中的鳥，並具備可�
 
 ## Experiment 04 — Focus Assessment
 
-狀態：**Planned／尚未開始**。結果：尚無。
+狀態：**In Progress**。以 90 張 R5 Mark II 照片測過能否分辨模糊，見[測試結果](eye-sharpness.md#測試結果分辨模糊)；連拍內挑選、跑焦與動態模糊、其他相機都還沒測。
 
 ### 目的與待驗證假設
 
