@@ -1,6 +1,6 @@
 # 連拍分組：怎麼判斷幾乎是同一張
 
-查閱日期：2026-12-25。本文是桌面研究；用測試照片驗證的結果記在 [Experiment 05](feasibility-experiments.md#第一步結果只用拍攝時間)。證據標記見 [專案說明](../project.md#研究紀錄)。小測試的做法見 [Experiment 05](feasibility-experiments.md#experiment-05--burst-grouping)。
+查閱日期：2026-12-25。本文是桌面研究；用測試照片驗證的結果記在 [Experiment 05](feasibility-experiments.md#第一步結果拍攝時間與連拍張號)。證據標記見 [專案說明](../project.md#研究紀錄)。小測試的做法見 [Experiment 05](feasibility-experiments.md#experiment-05--burst-grouping)。
 
 ## 建議
 
@@ -31,7 +31,7 @@
 
 ## 第一層：用時間與相機紀錄切連拍段
 
-下表的欄位來自 ExifTool 13.68 的原始碼（[下載](https://www.cpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-13.68.tar.gz)，`lib/Image/ExifTool/` 下的 `Canon.pm`、`Sony.pm`、`Olympus.pm`）。Documented 只表示工具認得這個欄位；各台相機的實際檔案都是 To Verify。
+下表的欄位來自 ExifTool 13.68 的原始碼（[下載](https://www.cpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-13.68.tar.gz)，`lib/Image/ExifTool/` 下的 `Canon.pm`、`Sony.pm`、`Olympus.pm`）。Documented 只表示工具認得這個欄位。只有 R5 Mark II 用實際檔案確認過，其他相機都是 To Verify。
 
 | 相機 | 可用的連拍紀錄 | 注意 |
 | --- | --- | --- |
