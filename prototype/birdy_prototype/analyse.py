@@ -15,7 +15,7 @@ from typing import TypedDict
 from PIL import Image
 
 from .metadata import Shot, embedded_jpeg, raw_files, read_shots, split_bursts
-from .sharpness import edge_width
+from .sharpness import MEASURE, head_sharpness
 from .vision import BirdFinder, HeadFinder, main_bird
 
 VERSION = 1
@@ -55,7 +55,7 @@ def image_path(work: Path, kind: str, path: str) -> Path:
 def analyse(root: Path, work: Path, exiftool: Path, models: Path, workers: int, say: Callable[[str], None]) -> None:
     paths = raw_files(root)
     before = file_state(root, paths)
-    snapshot = json.dumps([VERSION, str(root), before])
+    snapshot = json.dumps([VERSION, MEASURE, str(root), before])
     done = work / "analysed.json"
     if done.exists() and done.read_text() == snapshot and (work / "library.json").exists():
         say("沒有新照片")
@@ -89,7 +89,7 @@ def analyse(root: Path, work: Path, exiftool: Path, models: Path, workers: int, 
             return measure_burst(work, *job, seen)
 
         photos = [p for group in pool.map(measure, enumerate(bursts, 1)) for p in group]
-    write_atomic(work / "library.json", json.dumps({"root": root.name, "photos": photos}, ensure_ascii=False))
+    write_atomic(work / "library.json", json.dumps({"root": root.name, "measure": MEASURE, "photos": photos}, ensure_ascii=False))
     if file_state(root, raw_files(root)) != before:
         raise RuntimeError("原始檔在分析期間有變動，請確認是不是其他程式改的")
     write_atomic(done, snapshot)
@@ -143,15 +143,14 @@ def measure_burst(work: Path, number: int, burst: list[Shot], seen: dict[str, Se
         value = None
         if eye and width >= MIN_EYE_PIXELS:
             with Image.open(image_path(work, "full", shot.path)) as photo:
-                value = edge_width(photo, eye[0] * w, eye[1] * h, width)
-            value = round(value, 3) if math.isfinite(value) else None
+                value = head_sharpness(photo, eye[0] * w, eye[1] * h, width)
         out.append({
             "path": shot.path, "folder": Path(shot.path).parent.as_posix(), "burst": number,
             "width": w, "height": h, "iso": shot.iso,
             "af": shot.af_boxes, "tracked": shot.tracked, "tracking": shot.tracking_box,
             "birds": result["birds"], "main_bird": result["main_bird"], "head": result["head"],
             "eye": eye, "eye_from": "camera" if camera else "model" if eye else None,
-            "eyes_agree": agree(camera, result, w, h), "eye_px": round(width, 1), "edge_width": value,
+            "eyes_agree": agree(camera, result, w, h), "eye_px": round(width, 1), "sharpness": None if value is None else round(value, 5),
         })
     return out
 

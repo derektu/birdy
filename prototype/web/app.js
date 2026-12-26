@@ -1,5 +1,5 @@
 // @ts-check
-import { DEFAULT_LIMIT, folded, judge, pickOf } from './judge.js';
+import { DEFAULT_LIMIT, judge, pickOf } from './judge.js';
 import { Painter, fitScale, pan, place, resize, zoomAt } from './view.js';
 
 /** @typedef {import('./judge.js').Photo} Photo */
@@ -19,7 +19,8 @@ const photos = library.photos.map((/** @type {Photo} */ p, /** @type {number} */
 /** @type {Map<number, Photo[]>} */
 const bursts = Map.groupBy(photos, (p) => p.burst);
 const folders = [...Map.groupBy(photos, (p) => p.folder)];
-const limits = JSON.parse(localStorage.getItem('birdy-limits') ?? '{}');
+const LIMIT_KEY = `birdy-limit-${library.measure}`;
+let limit = Number(localStorage.getItem(LIMIT_KEY) ?? DEFAULT_LIMIT);
 
 /** @returns {View} */
 const whole = () => ({ fit: true, scale: 1, dx: 0, dy: 0 });
@@ -46,11 +47,7 @@ let queued = false;
 const painter = new Painter(repaint);
 
 /** @param {Photo} p */
-const sizeKey = (p) => String(p.width);
-/** @param {Photo} p @returns {number} */
-const limitOf = (p) => limits[sizeKey(p)] ?? DEFAULT_LIMIT;
-/** @param {Photo} p */
-const verdictOf = (p) => judge(p, limitOf(p));
+const verdictOf = (p) => judge(p, limit);
 /** @param {Photo} p @returns {Photo[]} */
 const burstOf = (p) => bursts.get(p.burst) ?? [];
 /** @param {Photo} p */
@@ -61,13 +58,13 @@ const markOf = (p) => marks[p.path] ?? { choice: null, wrong: [] };
 /** Derek's own choice wins over Birdy's. @param {Photo} p */
 function isFolded(p) {
   const { choice } = markOf(p);
-  return choice ? choice === 'reject' : folded(p, burstOf(p), verdictOf);
+  return choice ? choice === 'reject' : verdictOf(p).kind === 'dim';
 }
 
 /** @param {Photo} p */
 function visible(p) {
   if (p.folder !== state.folder) return false;
-  if (state.filter === 'keep') return markOf(p).choice === 'keep';
+  if (state.filter === 'mine') return markOf(p).choice === 'keep';
   if (state.filter !== 'all') return verdictOf(p).kind === state.filter;
   return state.showFolded || state.opened.has(p.burst) || !isFolded(p);
 }
@@ -84,7 +81,7 @@ function decorate(element, p) {
   element.setAttribute('aria-current', String(p === state.current));
   element.title = reason;
   const label = element.querySelector('span');
-  if (label) label.textContent = pick ? `★ ${reason}` : kind === 'ask' ? '？請確認' : reason;
+  if (label) label.textContent = pick ? '★ 挑的' : kind === 'ask' ? '？請確認' : kind === 'dim' ? reason : '';
   element.querySelector('.mark')?.remove();
   if (choice || wrong.length) {
     const badge = document.createElement('b');
@@ -233,7 +230,7 @@ function paint() {
   title.textContent = `${isPick(p) ? '★ Birdy 挑的 · ' : ''}${reason}`;
   const detail = document.createElement('small');
   detail.textContent = [p.path.split('/').at(-1), `ISO ${p.iso}`,
-    p.edge_width === null ? '' : `模糊程度 ${p.edge_width.toFixed(1)}`,
+    p.sharpness === null ? '' : `清晰度 ${p.sharpness.toFixed(3)}`,
     p.eye_from === 'camera' ? '依相機追蹤的鳥眼' : p.eye_from === 'model' ? '依模型找到的鳥眼' : ''].filter(Boolean).join(' · ');
   facts.replaceChildren(title, detail);
   const { choice, wrong } = markOf(p);
@@ -247,8 +244,8 @@ function paint() {
     ['filters', (d) => d.filter === state.filter], ['wrong-menu', (d) => wrong.includes(d.wrong ?? '')]])) {
     for (const b of part(group, HTMLElement).querySelectorAll('button')) b.setAttribute('aria-pressed', String(active(b.dataset)));
   }
-  part('limit', HTMLInputElement).value = String(limitOf(p));
-  part('limit-value', HTMLElement).textContent = `${limitOf(p).toFixed(1)}（${p.width} 寬的照片）`;
+  part('limit', HTMLInputElement).value = String(limit);
+  part('limit-value', HTMLElement).textContent = limit.toFixed(3);
   const cell = cells.querySelector('canvas');
   if (cell) {
     const low = Math.log(fitScale(p, cell.width, cell.height));
@@ -345,11 +342,12 @@ function zoomBy(factor) {
 async function mark(change) {
   const p = state.current;
   const before = marks[p.path];
+  const shown = { ...verdictOf(p), folded: verdictOf(p).kind === 'dim', pick: isPick(p), sharpness: p.sharpness, limit, measure: library.measure, eye_from: p.eye_from };
   marks[p.path] = change(markOf(p));
   refresh();
   const reply = await fetch('/api/marks', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path: p.path, mark: marks[p.path], shown: { ...verdictOf(p), pick: isPick(p), limit: limitOf(p) } }),
+    body: JSON.stringify({ path: p.path, mark: marks[p.path], shown }),
   }).catch(() => null);
   if (reply?.ok) return;
   if (before) marks[p.path] = before; else delete marks[p.path];
@@ -459,8 +457,8 @@ part('group-zoom', HTMLInputElement).oninput = (event) => {
 };
 part('limit', HTMLInputElement).oninput = (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
-  limits[sizeKey(state.current)] = Number(event.target.value);
-  localStorage.setItem('birdy-limits', JSON.stringify(limits));
+  limit = Number(event.target.value);
+  localStorage.setItem(LIMIT_KEY, String(limit));
   buildStrip();
   repaint();
 };

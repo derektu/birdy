@@ -38,7 +38,7 @@ output { font-variant-numeric: tabular-nums; padding: 0 8px; color: var(--quiet)
 i { display: inline-block; width: 9px; height: 9px; border: 2px solid; margin-right: 5px; }
 i.af { border-color: var(--af); } i.bird { border-color: var(--bird); } i.eye { border-color: var(--eye); border-radius: 50%; }
 #facts { left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 6px; background: #1b1c1de0; pointer-events: none; }
-#facts b.dim { color: var(--no); } #facts b.ask { color: var(--ask); } #facts b.mid { color: var(--ink); } #facts b.clear { color: var(--pick); }
+#facts b.dim { color: var(--no); } #facts b.ask { color: var(--ask); } 
 #facts small { display: block; color: var(--quiet); font-variant-numeric: tabular-nums; }
 #verdict { right: 12px; bottom: 12px; display: flex; gap: 6px; background: #1b1c1de0; border-radius: 6px; }
 #wrong-menu { position: absolute; right: 0; bottom: 38px; display: grid; gap: 3px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
