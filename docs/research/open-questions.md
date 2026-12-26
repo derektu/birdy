@@ -1,6 +1,6 @@
 # 尚未確認的問題與假設
 
-本清單沒有實測結論。四項實驗都是 Planned／尚未開始。技術背景與來源見 [technical-research.md](technical-research.md)，預計方法與成功條件見 [feasibility-experiments.md](feasibility-experiments.md)。
+Experiment 05 已有第一步結果，其他實驗都是 Planned／尚未開始。技術背景與來源見 [technical-research.md](technical-research.md)，預計方法與成功條件見 [feasibility-experiments.md](feasibility-experiments.md)。
 
 ## 讀取與影像輸入
 
@@ -67,6 +67,19 @@
 | FOC-07 | To Verify | Preview 銳化、降噪與 RAW 處理是否改變清晰度排序？ | Experiment 04，控制處理設定後比較。 |
 | FOC-08 | To Verify | 多鳥、遮蔽、閉眼或眼睛像素不足時，哪些區域可評估，何時保留未知？ | Experiment 04，分主體與可見性記錄，不自動當作失焦。 |
 | FOC-09 | To Verify | 不同相機的解析度、雜訊與 RAW 處理會不會改變清晰度分數與適用門檻？ | Experiment 03、04，按機型報告，不從 Canon 直接外推。 |
+
+## 連拍分組
+
+背景見 [連拍分組](burst-grouping.md)，除另外註明外，由 Experiment 05 釐清。
+
+| ID | 狀態 | 問題或假設 |
+| --- | --- | --- |
+| GRP-01 | To Verify | 依[已確認的定義](burst-grouping.md#幾乎同一張的定義)，使用者重複標註同一段時，切開的位置是否一致？ |
+| GRP-02 | To Verify | R5 Mark II 的時間精度是 10 毫秒；其他機型有多精確？R5 Mark II 的連拍張號存在且和時間吻合，其他機型呢？預拍功能會不會影響？ |
+| GRP-03 | To Verify | 0.5 秒在 R5 Mark II 每秒約 20 張時[切得乾淨](feasibility-experiments.md#第一步結果拍攝時間與連拍張號)；其他速度與相機是否也合用？ |
+| GRP-04 | Hypothesis + To Verify | 裁出鳥再比較，能否分出轉頭與閉眼，同時不把模糊當成不同？ |
+| GRP-05 | To Verify | 幾千張照片在使用者的 Mac 與 Windows 上要算多久？ |
+| GRP-06 | To Verify | Sony 三台的 ARW 是否都有連拍張號，每次按快門是否從 1 重新開始？需要 Sony 樣本，Experiment 05 的 R5 Mark II 照片無法回答。 |
 
 ## 保留給後續研究的決策
 
