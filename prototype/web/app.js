@@ -1,5 +1,5 @@
 // @ts-check
-import { DEFAULT_LIMIT, judge, pickOf } from './judge.js';
+import { DEFAULT_LIMIT, fallbackOf, judge, pickOf } from './judge.js';
 import { Painter, fitScale, pan, place, resize, zoomAt } from './view.js';
 
 /** @typedef {import('./judge.js').Photo} Photo */
@@ -21,6 +21,8 @@ const bursts = Map.groupBy(photos, (p) => p.burst);
 const folders = [...Map.groupBy(photos, (p) => p.folder)];
 const LIMIT_KEY = `birdy-limit-${library.measure}`;
 let limit = Number(localStorage.getItem(LIMIT_KEY) ?? DEFAULT_LIMIT);
+
+let keepFallback = localStorage.getItem('birdy-fallback') !== 'off';
 
 /** @returns {View} */
 const whole = () => ({ fit: true, scale: 1, dx: 0, dy: 0 });
@@ -52,13 +54,17 @@ const verdictOf = (p) => judge(p, limit);
 const burstOf = (p) => bursts.get(p.burst) ?? [];
 /** @param {Photo} p */
 const isPick = (p) => pickOf(burstOf(p), verdictOf) === p;
+/** @param {Photo} p */
+const isFallback = (p) => keepFallback && fallbackOf(burstOf(p), verdictOf) === p;
+/** Birdy's own opinion, whatever Derek marked. @param {Photo} p */
+const birdyFolds = (p) => verdictOf(p).kind === 'dim' && !isFallback(p);
 /** @param {Photo} p @returns {Mark} */
 const markOf = (p) => marks[p.path] ?? { choice: null, wrong: [] };
 
 /** Derek's own choice wins over Birdy's. @param {Photo} p */
 function isFolded(p) {
   const { choice } = markOf(p);
-  return choice ? choice === 'reject' : verdictOf(p).kind === 'dim';
+  return choice ? choice === 'reject' : birdyFolds(p);
 }
 
 /** @param {Photo} p */
@@ -74,14 +80,16 @@ function decorate(element, p) {
   const { kind, reason } = verdictOf(p);
   const pick = isPick(p);
   const { choice, wrong } = markOf(p);
-  element.classList.toggle('dim', kind === 'dim');
+  const fallback = isFallback(p);
+  element.classList.toggle('dim', kind === 'dim' && !fallback);
+  element.classList.toggle('fallback', fallback);
   element.classList.toggle('ask', kind === 'ask');
   element.classList.toggle('pick', pick);
   element.classList.toggle('folded', isFolded(p));
   element.setAttribute('aria-current', String(p === state.current));
   element.title = reason;
   const label = element.querySelector('span');
-  if (label) label.textContent = pick ? '★ 挑的' : kind === 'ask' ? '？請確認' : kind === 'dim' ? reason : '';
+  if (label) label.textContent = pick ? '★ 挑的' : fallback ? '備選 · 模糊' : kind === 'ask' ? '？請確認' : kind === 'dim' ? reason : '';
   element.querySelector('.mark')?.remove();
   if (choice || wrong.length) {
     const badge = document.createElement('b');
@@ -227,7 +235,7 @@ function paint() {
   const facts = part('facts', HTMLElement);
   const title = document.createElement('b');
   title.className = kind;
-  title.textContent = `${isPick(p) ? '★ Birdy 挑的 · ' : ''}${reason}`;
+  title.textContent = `${isPick(p) ? '★ Birdy 挑的 · ' : isFallback(p) ? '備選 · ' : ''}${reason}`;
   const detail = document.createElement('small');
   detail.textContent = [p.path.split('/').at(-1), `ISO ${p.iso}`,
     p.sharpness === null ? '' : `清晰度 ${p.sharpness.toFixed(3)}`,
@@ -238,6 +246,7 @@ function paint() {
   press('reject', choice === 'reject');
   press('wrong', wrong.length > 0);
   press('hide', state.showFolded);
+  press('fallback', keepFallback);
   press('compare', state.compare);
   for (const [group, active] of /** @type {[string, (v: DOMStringMap) => boolean][]} */ ([
     ['layers', (d) => state.layers.has(d.layer ?? '')], ['anchors', (d) => d.anchor === state.anchor],
@@ -245,7 +254,7 @@ function paint() {
     for (const b of part(group, HTMLElement).querySelectorAll('button')) b.setAttribute('aria-pressed', String(active(b.dataset)));
   }
   part('limit', HTMLInputElement).value = String(limit);
-  part('limit-value', HTMLElement).textContent = limit.toFixed(3);
+  part('limit-value', HTMLElement).textContent = `收起 ${photos.filter(birdyFolds).length} / ${photos.length} 張`;
   const cell = cells.querySelector('canvas');
   if (cell) {
     const low = Math.log(fitScale(p, cell.width, cell.height));
@@ -342,7 +351,7 @@ function zoomBy(factor) {
 async function mark(change) {
   const p = state.current;
   const before = marks[p.path];
-  const shown = { ...verdictOf(p), folded: verdictOf(p).kind === 'dim', pick: isPick(p), sharpness: p.sharpness, limit, measure: library.measure, eye_from: p.eye_from };
+  const shown = { ...verdictOf(p), folded: birdyFolds(p), fallback: isFallback(p), pick: isPick(p), sharpness: p.sharpness, limit, measure: library.measure, eye_from: p.eye_from };
   marks[p.path] = change(markOf(p));
   refresh();
   const reply = await fetch('/api/marks', {
@@ -406,6 +415,13 @@ function toggleFolded() {
   repaint();
 }
 
+function toggleFallback() {
+  keepFallback = !keepFallback;
+  localStorage.setItem('birdy-fallback', keepFallback ? 'on' : 'off');
+  buildStrip();
+  repaint();
+}
+
 /** @type {Record<string, () => void>} */
 const keys = {
   ArrowLeft: () => { const p = neighbour(-1); if (p) go(p); },
@@ -428,7 +444,7 @@ addEventListener('keydown', (event) => {
 steer(big, () => state.current, () => state.view, (v) => { state.view = v; }, () => {});
 for (const [id, act] of /** @type {[string, () => void][]} */ ([
   ['fit', () => { state.view = toggled(state.view); repaint(); }], ['keep', () => choose('keep')], ['reject', () => choose('reject')],
-  ['wrong', toggleMenu], ['hide', toggleFolded], ['compare', toggleCompare],
+  ['wrong', toggleMenu], ['hide', toggleFolded], ['fallback', toggleFallback], ['compare', toggleCompare],
   ['group-fit', () => { state.groupView = whole(); repaint(); }],
   ['group-eye', () => { state.groupView = { fit: false, scale: 1, dx: 0, dy: 0 }; repaint(); }]])) part(id, HTMLElement).onclick = act;
 document.addEventListener('click', (event) => {

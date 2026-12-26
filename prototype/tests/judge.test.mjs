@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_LIMIT, judge, pickOf } from '../web/judge.js';
+import { DEFAULT_LIMIT, fallbackOf, judge, pickOf } from '../web/judge.js';
 
 const photo = (sharpness, more = {}) => ({ birds: [{}], eye: [0.5, 0.5], eyes_agree: true, tracked: 'Eye', sharpness, ...more });
 const verdict = (p) => judge(p, DEFAULT_LIMIT);
@@ -15,3 +15,10 @@ test('photos the models could not read are never folded', () => {
   assert.deepEqual(unread.map((p) => verdict(p).kind), ['ask', 'ask', 'ask', 'ask']);
 });
 test('no bird needs the camera to have tracked nothing too', () => assert.equal(verdict(photo(null, { birds: [], tracked: 'None' })).reason, '沒有鳥'));
+
+test('a wholly blurry burst keeps its least blurry photo as a fallback', () => assert.equal(fallbackOf([photo(0.01), photo(0.05), photo(0.02)], verdict).sharpness, 0.05));
+test('a burst that still shows a photo needs no fallback', () => {
+  assert.equal(fallbackOf([photo(0.01), photo(0.2)], verdict), null);
+  assert.equal(fallbackOf([photo(0.01), photo(null, { eye: null })], verdict), null);
+});
+test('a burst without birds has no fallback', () => assert.equal(fallbackOf([photo(null, { birds: [], tracked: 'None' })], verdict), null));

@@ -25,6 +25,7 @@ main { display: grid; grid-template-rows: 132px minmax(0, 1fr) 190px 44px; min-w
 .thumb span { display: block; padding-top: 3px; }
 .fold { align-self: start; height: 72px; padding: 0 10px; border-style: dashed; color: var(--quiet); font-size: 12px; }
 .thumb[aria-current="true"]::after { content: ""; position: absolute; left: 0; right: 0; top: 73px; height: 2px; background: var(--ink); }
+.thumb.fallback span { color: var(--ink); } .thumb.fallback img { outline: 2px dashed var(--quiet); }
 .mark { position: absolute; top: 4px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px; line-height: 18px; color: #111; font-weight: 700; }
 .mark.keep { background: var(--ink); } .mark.reject { background: var(--no); }
 #viewer { position: relative; min-height: 0; background: #111; }

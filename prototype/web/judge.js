@@ -30,3 +30,11 @@ export function pickOf(burst, verdictOf) {
   return burst.filter((p) => verdictOf(p).kind === 'keep')
     .reduce((/** @type {Photo | null} */ best, p) => (best === null || Number(p.sharpness) > Number(best.sharpness) ? p : best), null);
 }
+
+/** The least blurry photo of a burst that would otherwise disappear whole, for birds with nothing better.
+ * @param {Photo[]} burst @param {(photo: Photo) => Verdict} verdictOf @returns {Photo | null} */
+export function fallbackOf(burst, verdictOf) {
+  if (burst.some((p) => verdictOf(p).kind !== 'dim')) return null;
+  return burst.filter((p) => p.birds.length > 0 && p.sharpness !== null)
+    .reduce((/** @type {Photo | null} */ best, p) => (best === null || Number(p.sharpness) > Number(best.sharpness) ? p : best), null);
+}
