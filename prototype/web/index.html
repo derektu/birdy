@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>Birdy</title>
+<link rel="stylesheet" href="/style.css">
+<body>
+<nav id="folders"><h1>Birdy</h1><div id="folder-list"></div></nav>
+<main>
+  <section id="strip" aria-label="膠卷"></section>
+  <section id="viewer">
+    <canvas id="big"></canvas>
+    <div id="tools">
+      <span class="group" id="layers">
+        <button data-layer="af"><i class="af"></i>對焦點 <kbd>A</kbd></button>
+        <button data-layer="bird"><i class="bird"></i>鳥 <kbd>B</kbd></button>
+        <button data-layer="eye"><i class="eye"></i>鳥眼 <kbd>E</kbd></button>
+      </span>
+      <span class="group" id="anchors">
+        <button data-anchor="eye">鳥眼 <kbd>1</kbd></button>
+        <button data-anchor="af">對焦點 <kbd>2</kbd></button>
+        <button data-anchor="centre">畫面中央 <kbd>3</kbd></button>
+      </span>
+      <span class="group">
+        <button id="fit">整張 / 100% <kbd>空白鍵</kbd></button><output id="zoom"></output>
+      </span>
+    </div>
+    <div id="facts"></div>
+    <div id="verdict">
+      <button id="keep">留 <kbd>P</kbd></button>
+      <button id="reject">不要 <kbd>X</kbd></button>
+      <button id="wrong">標錯了 <kbd>W</kbd></button>
+      <div id="wrong-menu" hidden>
+        <button data-wrong="bird">鳥框不對</button>
+        <button data-wrong="eye">鳥眼不對</button>
+        <button data-wrong="clear">其實清楚</button>
+        <button data-wrong="mid">其實介於中間</button>
+        <button data-wrong="blurry">其實模糊</button>
+        <button data-wrong="pick">挑錯張</button>
+      </div>
+    </div>
+  </section>
+  <section id="group" aria-label="同一組連拍">
+    <header><b id="group-name"></b>
+      <button id="group-fit">整張</button><input id="group-zoom" type="range" min="0" max="100" value="0" aria-label="同組縮放"><button id="group-eye">鳥眼 100%</button>
+      <button id="compare">佔滿 <kbd>C</kbd></button></header>
+    <div id="cells"></div>
+  </section>
+  <footer>
+    <label>多模糊才收起 <input id="limit" type="range" min="2" max="15" step="0.1"> <output id="limit-value"></output></label>
+    <span class="group" id="filters">
+      <button data-filter="all">全部</button><button data-filter="clear">清楚</button><button data-filter="mid">介於中間</button><button data-filter="ask">請確認</button><button data-filter="dim">模糊、沒有鳥</button><button data-filter="keep">我留的</button>
+    </span>
+    <button id="hide">顯示收起的 <kbd>H</kbd></button>
+  </footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
