@@ -55,6 +55,11 @@ def image_path(work: Path, kind: str, path: str) -> Path:
 def analyse(root: Path, work: Path, exiftool: Path, models: Path, workers: int, say: Callable[[str], None]) -> None:
     paths = raw_files(root)
     before = file_state(root, paths)
+    snapshot = json.dumps([VERSION, str(root), before])
+    done = work / "analysed.json"
+    if done.exists() and done.read_text() == snapshot and (work / "library.json").exists():
+        say("沒有新照片")
+        return
     say(f"{len(paths)} 張照片，讀取拍攝資訊…")
     bursts = split_bursts(read_shots(exiftool, root, paths))
     threads = max(1, (os.cpu_count() or 4) // workers)
@@ -87,6 +92,7 @@ def analyse(root: Path, work: Path, exiftool: Path, models: Path, workers: int, 
     write_atomic(work / "library.json", json.dumps({"root": root.name, "photos": photos}, ensure_ascii=False))
     if file_state(root, raw_files(root)) != before:
         raise RuntimeError("原始檔在分析期間有變動，請確認是不是其他程式改的")
+    write_atomic(done, snapshot)
     say("完成。原始檔的數量、大小與修改時間都沒有變")
 
 

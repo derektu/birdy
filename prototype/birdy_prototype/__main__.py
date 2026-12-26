@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--exiftool", type=Path)
     parser.add_argument("--models", type=Path)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=7375)
     parser.add_argument("--open", action="store_true", help="用預設瀏覽器打開")
     a = parser.parse_args()
     if a.command == "analyse":
