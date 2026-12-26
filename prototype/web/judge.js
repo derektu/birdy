@@ -10,8 +10,8 @@
  * @typedef {{kind: 'clear' | 'mid' | 'dim' | 'ask', reason: string}} Verdict
  */
 
-const SHARP_SHARE = 4.2 / 6.5;
-export const DEFAULT_LIMIT = 6.5;
+const SHARP_SHARE = 0.65;
+export const DEFAULT_LIMIT = 10;
 
 /** Blur limits are kept per photo size, because edges measure wider in larger photos.
  * @param {Photo} photo @param {number} limit @returns {Verdict} */
