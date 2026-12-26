@@ -1,5 +1,5 @@
 // @ts-check
-import { DEFAULT_LIMIT, fallbackOf, judge, pickOf } from './judge.js';
+import { DEFAULT_LIMIT, aroundLimit, fallbackOf, judge, pickOf } from './judge.js';
 import { Painter, fitScale, pan, place, resize, zoomAt } from './view.js';
 
 /** @typedef {import('./judge.js').Photo} Photo */
@@ -108,6 +108,7 @@ function buildFolders() {
     button.setAttribute('aria-pressed', String(name === state.folder));
     button.onclick = () => {
       state.folder = name;
+      closeCut();
       buildFolders();
       buildStrip();
       const first = list.find(visible);
@@ -125,6 +126,7 @@ function buildStrip() {
   strip.replaceChildren(...shown.map(([number, whole, list]) => {
     const box = document.createElement('div');
     box.className = 'burst';
+    box.dataset.burst = String(number);
     const name = document.createElement('span');
     name.textContent = `第 ${number} 組 · ${bursts.get(number)?.length} 張`;
     const row = document.createElement('div');
@@ -156,7 +158,54 @@ function buildStrip() {
     return box;
   }));
   if (shown.length === 0) strip.innerHTML = '<p class="none">沒有照片</p>';
-  thumbs.get(state.current?.id)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const here = thumbs.get(state.current?.id) ?? strip.querySelector(`[data-burst="${state.current?.burst}"]`);
+  here?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+const cut = part('cut', HTMLElement);
+/** Pictures stay in place between two steps of the slider, so that they do not flicker. @type {Map<number, HTMLElement>} */
+const cutCards = new Map();
+const CUT_COUNT = 5;
+
+/** What the slider decides right now: the last photos it folds and the first ones it leaves. */
+function buildCut() {
+  const { below, above } = aroundLimit(photos.filter((p) => p.folder === state.folder), verdictOf, CUT_COUNT);
+  cut.replaceChildren(...[
+    { name: '剛好收起', list: below, none: '沒有因為模糊收起的照片' }, { name: '剛好留下', list: above, none: '沒有留下的照片' },
+  ].map(({ name, list, none }, folded) => {
+    const row = document.createElement('section');
+    row.className = folded === 0 ? 'below' : 'above';
+    const title = document.createElement('b');
+    title.textContent = list.length ? name : none;
+    const cards = document.createElement('div');
+    cards.append(...list.map((p) => {
+      let card = cutCards.get(p.id);
+      if (!card) {
+        card = document.createElement('button');
+        const image = new Image();
+        image.src = `/image/preview/${p.id}`;
+        image.alt = p.path;
+        card.append(image, document.createElement('span'));
+        card.onclick = () => { closeCut(); go(p); };
+        cutCards.set(p.id, card);
+      }
+      const label = card.querySelector('span');
+      if (label) label.textContent = `第 ${p.burst} 組${isFallback(p) ? ' · 備選，仍會顯示' : ''}`;
+      return card;
+    }));
+    row.append(title, cards);
+    return row;
+  }));
+  const hint = document.createElement('p');
+  hint.textContent = '點一張看大圖，按 Esc 回到剛才的照片';
+  cut.append(hint);
+  cut.hidden = false;
+}
+
+function closeCut() {
+  cut.hidden = true;
+  cut.replaceChildren();
+  cutCards.clear();
 }
 
 /** @param {number} number */
@@ -187,6 +236,7 @@ function buildGroup() {
 
 /** @param {Photo} p */
 function go(p) {
+  closeCut();
   const changed = p.burst !== state.current.burst || cells.childElementCount === 0;
   thumbs.get(state.current.id)?.setAttribute('aria-current', 'false');
   state.current = p;
@@ -254,7 +304,8 @@ function paint() {
     for (const b of part(group, HTMLElement).querySelectorAll('button')) b.setAttribute('aria-pressed', String(active(b.dataset)));
   }
   part('limit', HTMLInputElement).value = String(limit);
-  part('limit-value', HTMLElement).textContent = `收起 ${photos.filter(birdyFolds).length} / ${photos.length} 張`;
+  const here = photos.filter((photo) => photo.folder === state.folder);
+  part('limit-value', HTMLElement).textContent = `這個資料夾收起 ${here.filter(isFolded).length} / ${here.length} 張`;
   const cell = cells.querySelector('canvas');
   if (cell) {
     const low = Math.log(fitScale(p, cell.width, cell.height));
@@ -399,6 +450,7 @@ function toggleCompare() {
 /** @param {string} filter */
 function setFilter(filter) {
   state.filter = filter;
+  closeCut();
   buildStrip();
   const list = photos.filter(visible);
   if (list[0] && !list.includes(state.current)) go(list[0]);
@@ -406,6 +458,7 @@ function setFilter(filter) {
 }
 function toggleFolded() {
   state.showFolded = !state.showFolded;
+  closeCut();
   state.opened.clear();
   buildStrip();
   if (!visible(state.current)) {
@@ -417,6 +470,7 @@ function toggleFolded() {
 
 function toggleFallback() {
   keepFallback = !keepFallback;
+  if (!cut.hidden) buildCut();
   localStorage.setItem('birdy-fallback', keepFallback ? 'on' : 'off');
   buildStrip();
   repaint();
@@ -431,12 +485,14 @@ const keys = {
   KeyA: () => toggleLayer('af'), KeyB: () => toggleLayer('bird'), KeyE: () => toggleLayer('eye'),
   Enter: () => openBurst(state.current.burst), KeyH: toggleFolded, KeyP: () => choose('keep'), KeyX: () => choose('reject'), KeyW: toggleMenu, KeyC: toggleCompare,
   Equal: () => zoomBy(1.25), Minus: () => zoomBy(0.8),
-  Escape: () => { part('wrong-menu', HTMLElement).hidden = true; if (state.compare) toggleCompare(); },
+  Escape: () => { closeCut(); part('wrong-menu', HTMLElement).hidden = true; if (state.compare) toggleCompare(); },
 };
 addEventListener('keydown', (event) => {
   const act = keys[event.code];
   if (!act || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
   event.preventDefault();
+  // The current photo is covered now, so a mark would land on a photo nobody sees.
+  if (!cut.hidden && ['KeyP', 'KeyX', 'KeyW'].includes(event.code)) return;
   if (event.repeat && !event.code.startsWith('Arrow')) return;
   act();
 });
@@ -475,7 +531,13 @@ part('limit', HTMLInputElement).oninput = (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
   limit = Number(event.target.value);
   localStorage.setItem(LIMIT_KEY, String(limit));
+  // The strip shows the slider's effect only where folded photos are left out.
+  state.showFolded = false;
+  state.opened.clear();
+  if (state.filter === 'mine' || state.filter === 'ask') state.filter = 'all';
+  if (state.compare) toggleCompare();
   buildStrip();
+  buildCut();
   repaint();
 };
 for (const slider of document.querySelectorAll('input')) slider.onchange = () => slider.blur();

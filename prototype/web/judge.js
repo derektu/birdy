@@ -31,6 +31,16 @@ export function pickOf(burst, verdictOf) {
     .reduce((/** @type {Photo | null} */ best, p) => (best === null || Number(p.sharpness) > Number(best.sharpness) ? p : best), null);
 }
 
+/** The photos closest to the limit on either side, nearest first: what the next small move of the slider changes.
+ * @param {Photo[]} photos @param {(photo: Photo) => Verdict} verdictOf @param {number} count @returns {{below: Photo[], above: Photo[]}} */
+export function aroundLimit(photos, verdictOf, count) {
+  const scored = photos.filter((p) => p.sharpness !== null).sort((a, b) => Number(a.sharpness) - Number(b.sharpness));
+  return {
+    below: scored.filter((p) => verdictOf(p).kind === 'dim').reverse().slice(0, count),
+    above: scored.filter((p) => verdictOf(p).kind === 'keep').slice(0, count),
+  };
+}
+
 /** The least blurry photo of a burst that would otherwise disappear whole, for birds with nothing better.
  * @param {Photo[]} burst @param {(photo: Photo) => Verdict} verdictOf @returns {Photo | null} */
 export function fallbackOf(burst, verdictOf) {
